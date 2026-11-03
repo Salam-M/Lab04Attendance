@@ -27,8 +27,7 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = Home
-                ) {
+                    startDestination = StudyPlanner                ) {
                     composable<Home> {
                         HomeScreen(
 
@@ -88,6 +87,9 @@ class MainActivity : ComponentActivity() {
                                 navController.popBackStack()
                             }
                         )
+                    }
+                    composable<StudyPlanner> {
+                        StudyPlannerRoute()
                     }
                 }
             }

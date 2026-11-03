@@ -11,3 +11,5 @@ object CourseList
 
 @Serializable
 data class CourseDetail(val code: String)
+@Serializable
+object StudyPlanner
