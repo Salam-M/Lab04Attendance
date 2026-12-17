@@ -88,8 +88,47 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+
                     composable<StudyPlanner> {
-                        StudyPlannerRoute()
+                        StudyPlannerRoute(
+                            onTaskClick = { task ->
+                                navController.navigate(
+                                    StudyTaskDetail(
+                                        id = task.id,
+                                        title = task.title,
+                                        course = task.course,
+                                        isDone = task.isDone
+                                    )
+                                )
+                            }
+                        )
+                    }
+
+                    composable<StudyTaskDetail> { backStackEntry ->
+
+                        val task = backStackEntry.toRoute<StudyTaskDetail>()
+
+                        StudyTaskDetailRoute(
+                            task = task,
+
+                            onBackClick = {
+                                navController.popBackStack()
+                            },
+
+                            onShareClick = {
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        "${task.title} - ${task.course}"
+                                    )
+                                }
+
+                                startActivity(
+                                    Intent.createChooser(intent, "Share Task")
+                                )
+                            }
+                        )
                     }
                 }
             }

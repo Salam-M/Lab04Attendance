@@ -13,3 +13,11 @@ object CourseList
 data class CourseDetail(val code: String)
 @Serializable
 object StudyPlanner
+
+@Serializable
+data class StudyTaskDetail(
+    val id: Int,
+    val title: String,
+    val course: String,
+    val isDone: Boolean
+)
