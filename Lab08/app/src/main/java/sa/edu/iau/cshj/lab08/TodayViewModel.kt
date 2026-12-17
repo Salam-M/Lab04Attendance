@@ -1,58 +1,63 @@
 package sa.edu.iau.cshj.lab08
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class TodayViewModel : ViewModel() {
+class TodayViewModel(application: Application) :
+    AndroidViewModel(application) {
 
-    private val repository = FakeTaskRepository()
+    private val repository = TaskRepository(
+        StudyDatabase.getDatabase(application).studyTaskDao()
+    )
 
     private val _uiState = MutableStateFlow(TodayUiState())
-    val uiState = _uiState.asStateFlow()
+
+    val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
 
     init {
-        loadTasks()
+        viewModelScope.launch {
+            repository.allTasks.collect { tasks ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        tasks = tasks
+                    )
+                }
+            }
+        }
     }
 
-    private fun loadTasks() {
+    fun onAddTask(title: String) {
+        if (title.isBlank()) return
+
         viewModelScope.launch {
-            val tasks = repository.loadTodayTasks()
+            repository.add(title.trim(), "Mobile Apps")
 
             _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    tasks = tasks
-                )
+                it.copy(message = "Task added")
             }
         }
     }
 
-    fun onDoneChange(id: Int, done: Boolean) {
+    fun onTaskCheckedChange(task: StudyTask, done: Boolean) {
         viewModelScope.launch {
+            repository.setDone(task, done)
 
-            repository.setDone(id, done)
-
-            _uiState.update { state ->
-                state.copy(
-                    tasks = state.tasks.map { task ->
-                        if (task.id == id)
-                            task.copy(isDone = done)
-                        else task
-                    },
-                    message = if (done)
-                        "Marked as done"
-                    else
-                        "Marked as not done"
-                )
+            if (done) {
+                _uiState.update {
+                    it.copy(message = "Marked as done")
+                }
             }
         }
     }
 
-    fun clearMessage() {
+    fun onMessageShown() {
         _uiState.update {
             it.copy(message = null)
         }
