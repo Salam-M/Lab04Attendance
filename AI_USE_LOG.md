@@ -1,0 +1,5 @@
+- dentifying syntax errors, such as missing or extra brackets.
+- Understanding error messages and how to fix them.
+- Resolving an issue in Android Studio where creating a Kotlin file did not respond by using the New → File option instead.
+- Understanding where to add code and dependencies within existing files.
+- Receiving guidance on Git commands for committing and pushing changes to GitHub.
